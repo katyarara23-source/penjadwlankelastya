@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SMA NEGRI 1 DRAMAGA</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icon (Tabler Icons) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Latar belakang pink soft */
+            background-color: #fdf2f8; /* pink-50 */
+        }
+        /* Style untuk tab login aktif */
+        .tab-active {
+            background-color: white;
+            color: #ec4899; /* pink-500 */
+            border-bottom: 2px solid #ec4899;
+        }
+        /* Style untuk tab login non-aktif */
+        .tab-inactive {
+            background-color: #fce7f3; /* pink-100 */
+            color: #be185d; /* pink-700 */
+        }
+        /* Menyembunyikan view */
+        .view {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- 1. Halaman Login (Tampilan Awal) -->
+    <div id="halaman-login" class="view" style="display: block;">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-6 bg-pink-100 text-center">
+                <h1 class="text-2xl font-bold text-pink-800">SMA NEGRI 1 DRAMAGA</h1>
+                <p class="text-pink-600">Selamat Datang!</p>
+            </div>
+            
+            <!-- Tombol Tab untuk memilih peran -->
+            <div class="flex">
+                <button id="tab-siswa" class="flex-1 p-4 font-semibold text-sm focus:outline-none tab-active" onclick="pilihTab('siswa')">
+                    <i class="ti ti-user-shield align-middle mr-1"></i> Siswa
+                </button>
+                <button id="tab-guru" class="flex-1 p-4 font-semibold text-sm focus:outline-none tab-inactive" onclick="pilihTab('guru')">
+                    <i class="ti ti-user-check align-middle mr-1"></i> Guru
+                </button>
+                <button id="tab-admin" class="flex-1 p-4 font-semibold text-sm focus:outline-none tab-inactive" onclick="pilihTab('admin')">
+                    <i class="ti ti-settings align-middle mr-1"></i> Admin
+                </button>
+            </div>
+            
+            <div class="p-6 md:p-8">
+                <!-- Form Login Siswa -->
+                <form id="form-siswa" class="space-y-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Masuk Sebagai Siswa</h2>
+                    <div>
+                        <label for="select-kelas" class="block text-sm font-medium text-gray-600 mb-1">Pilih Kelas Anda:</label>
+                        <select id="select-kelas" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                            <!-- Opsi kelas diisi oleh JavaScript -->
+                        </select>
+                    </div>
+                    <button type="button" id="btn-login-siswa" class="w-full bg-pink-500 text-white p-3 rounded-lg font-semibold hover:bg-pink-600 transition duration-200">
+                        Lihat Jadwal
+                    </button>
+                </form>
+                
+                <!-- Form Login Guru -->
+                <form id="form-guru" class="space-y-4" style="display: none;">
+                    <h2 class="text-xl font-semibold text-gray-700">Masuk Sebagai Guru</h2>
+                    <div>
+                        <label for="select-guru" class="block text-sm font-medium text-gray-600 mb-1">Pilih Nama Anda:</label>
+                        <select id="select-guru" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                            <!-- Opsi guru diisi oleh JavaScript -->
+                        </select>
+                    </div>
+                    <button type="button" id="btn-login-guru" class="w-full bg-pink-500 text-white p-3 rounded-lg font-semibold hover:bg-pink-600 transition duration-200">
+                        Lihat Jadwal Mengajar
+                    </button>
+                </form>
+                
+                <!-- Form Login Admin -->
+                <form id="form-admin" class="space-y-4" style="display: none;">
+                    <h2 class="text-xl font-semibold text-gray-700">Masuk Sebagai Admin</h2>
+                    <!-- Username field removed -->
+                    <div>
+                        <label for="admin-pass" class="block text-sm font-medium text-gray-600 mb-1">Password:</label>
+                        <input type="password" id="admin-pass" placeholder="Masukkan password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                    </div>
+                    <button type="button" id="btn-login-admin" class="w-full bg-pink-500 text-white p-3 rounded-lg font-semibold hover:bg-pink-600 transition duration-200">
+                        Masuk
+                    </button>
+                    <p id="admin-error" class="text-red-500 text-sm" style="display: none;">Password salah.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Halaman Jadwal Siswa (Tampilan setelah login siswa) -->
+    <div id="halaman-siswa" class="view max-w-7xl w-full">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-4 bg-pink-100 flex justify-between items-center">
+                <h1 id="judul-jadwal-siswa" class="text-xl md:text-2xl font-bold text-pink-800"></h1>
+                <button class="btn-logout bg-pink-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-pink-600">
+                    <i class="ti ti-logout align-middle mr-1"></i> Logout
+                </button>
+            </div>
+            <div class="p-4 md:p-6 overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-300 text-sm">
+                    <thead>
+                        <tr class="bg-pink-50">
+                            <th class="border border-gray-300 p-2 w-24">Jam</th>
+                            <th class="border border-gray-300 p-2">Senin</th>
+                            <th class="border border-gray-300 p-2">Selasa</th>
+                            <th class="border border-gray-300 p-2">Rabu</th>
+                            <th class="border border-gray-300 p-2">Kamis</th>
+                            <th class="border border-gray-300 p-2">Jumat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="body-jadwal-siswa">
+                        <!-- Konten jadwal siswa diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 3. Halaman Jadwal Guru (Tampilan setelah login guru) -->
+    <div id="halaman-guru" class="view max-w-4xl w-full">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-4 bg-pink-100 flex justify-between items-center">
+                <h1 id="judul-jadwal-guru" class="text-xl md:text-2xl font-bold text-pink-800"></h1>
+                <button class="btn-logout bg-pink-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-pink-600">
+                    <i class="ti ti-logout align-middle mr-1"></i> Logout
+                </button>
+            </div>
+            <div class="p-4 md:p-6">
+                <div id="body-jadwal-guru" class="space-y-4">
+                    <!-- Konten jadwal guru diisi oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 4. Halaman Admin (Tampilan setelah login admin) -->
+    <div id="halaman-admin" class="view max-w-4xl w-full"> <!-- Perlebar halaman admin -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-4 bg-pink-100 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-pink-800">Dasbor Admin</h1>
+                <button class="btn-logout bg-pink-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-pink-600">
+                    <i class="ti ti-logout align-middle mr-1"></i> Logout
+                </button>
+            </div>
+            
+            <div class="p-4 md:p-6 space-y-6">
+                <!-- Bagian Kontrol Jadwal -->
+                <div class="bg-pink-50 p-4 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-3">Kontrol Penjadwalan</h2>
+                    <button id="btn-generate-jadwal" class="w-full bg-pink-500 text-white p-3 rounded-lg font-semibold hover:bg-pink-600 transition duration-200">
+                        Buat Ulang Jadwal Otomatis
+                    </button>
+                    <p id="generate-feedback" class="text-green-600 text-sm mt-2" style="display: none;">
+                        Jadwal baru telah berhasil dibuat untuk semua kelas!
+                    </p>
+                </div>
+
+                <!-- Bagian Data Guru -->
+                <div class="bg-white p-4 rounded-lg border">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-3">Data Guru</h2>
+                    <!-- Form Tambah Guru -->
+                    <form id="form-tambah-guru" class="mb-4 p-4 bg-gray-50 rounded-lg space-y-3">
+                        <h3 class="font-semibold text-lg">Tambah Guru Baru</h3>
+                        <div>
+                            <label for="guru-nama" class="block text-sm font-medium text-gray-600 mb-1">Nama Guru:</label>
+                            <input type="text" id="guru-nama" placeholder="Contoh: Budi Santoso, S.Pd." required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label for="guru-mapel" class="block text-sm font-medium text-gray-600 mb-1">Mata Pelajaran:</label>
+                            <select id="guru-mapel" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                                <!-- Opsi mapel diisi oleh JavaScript -->
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded-lg font-semibold hover:bg-blue-600">
+                            Tambah Guru
+                        </button>
+                    </form>
+                    <!-- Tabel Guru -->
+                    <div class="overflow-x-auto max-h-60">
+                        <table class="min-w-full bg-white border">
+                            <thead class="sticky top-0 bg-gray-100">
+                                <tr>
+                                    <th class="border p-2 text-left">Nama</th>
+                                    <th class="border p-2 text-left">Mata Pelajaran</th>
+                                </tr>
+                            </thead>
+                            <tbody id="body-tabel-guru">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Bagian Data Kelas -->
+                <div class="bg-white p-4 rounded-lg border">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-3">Data Kelas (Siswa)</h2>
+                    <!-- Form Tambah Kelas -->
+                    <form id="form-tambah-kelas" class="mb-4 p-4 bg-gray-50 rounded-lg space-y-3">
+                        <h3 class="font-semibold text-lg">Tambah Kelas Baru</h3>
+                        <div>
+                            <label for="kelas-nama" class="block text-sm font-medium text-gray-600 mb-1">Nama Kelas:</label>
+                            <input type="text" id="kelas-nama" placeholder="Contoh: XI I" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded-lg font-semibold hover:bg-blue-600">
+                            Tambah Kelas
+                        </button>
+                    </form>
+                    <!-- Tabel Kelas -->
+                    <div class="overflow-x-auto max-h-60">
+                        <table class="min-w-full bg-white border">
+                            <thead class="sticky top-0 bg-gray-100">
+                                <tr>
+                                    <th class="border p-2 text-left">ID</th>
+                                    <th class="border p-2 text-left">Nama Kelas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="body-tabel-kelas">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATABASE (Simulasi) ---
+        // Data master yang sudah diisi
+        const db = {
+            mapel: [
+                { id: 'm1', nama: 'Matematika' },
+                { id: 'm2', nama: 'Bhs. Indonesia' },
+                { id: 'm3', nama: 'Bhs. Inggris' },
+                { id: 'm4', nama: 'Fisika' },
+                { id: 'm5', nama: 'Biologi' },
+                { id: 'm6', nama: 'Olahraga' },
+                { id: 'm7', nama: 'Sejarah' },
+                { id: 'm8', nama: 'TIK' },
+            ],
+            guru: [
+                { id: 'g1', nama: 'Budi Santoso, S.Pd.', idMapel: 'm1' },
+                { id: 'g2', nama: 'Ani Wijaya, M.Hum.', idMapel: 'm2' },
+                { id: 'g3', nama: 'Mr. Charlie E.', idMapel: 'm3' },
+                { id: 'g4', nama: 'Dedi Kurniawan, S.Si.', idMapel: 'm4' },
+                { id: 'g5', nama: 'Dr. Eka Puspita', idMapel: 'm5' },
+                { id: 'g6', nama: 'Fajar Nugroho, S.Or.', idMapel: 'm6' },
+                { id: 'g7', nama: 'Gita Permata, S.S.', idMapel: 'm7' },
+                { id: 'g8', nama: 'Hendra S., S.Kom.', idMapel: 'm8' },
+            ],
+            ruang: [
+                { id: 'r1', nama: 'R-101' },
+                { id: 'r2', nama: 'R-102' },
+                { id: 'r3', nama: 'R-103' },
+                { id: 'r4', nama: 'R-104' },
+                { id: 'r5', nama: 'LAB-FIS' },
+                { id: 'r6', nama: 'LAB-BIO' },
+                { id: 'r7', nama: 'LAB-KOM' },
+                { id: 'r8', nama: 'LAPANGAN' },
+            ],
+            kelas: [
+                { id: 'k1', nama: 'XI A' },
+                { id: 'k2', nama: 'XI B' },
+                { id: 'k3', nama: 'XI C' },
+                { id: 'k4', nama: 'XI D' },
+                { id: 'k5', nama: 'XI E' },
+                { id: 'k6', nama: 'XI F' },
+                { id: 'k7', nama: 'XI G' },
+                { id: 'k8', nama: 'XI H' },
+            ],
+            jadwal: {} // { idKelas: [ { idGuru, idMapel, idRuang, hari, jam } ] }
+        };
+
+        // --- KONFIGURASI JADWAL ---
+        const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+        const JAM_PELAJARAN = [
+            '07:00 - 07:45',
+            '07:45 - 08:30',
+            '08:30 - 09:15',
+            '09:15 - 10:00',
+            '10:00 - 10:30', // Istirahat 1
+            '10:30 - 11:15',
+            '11:15 - 12:00',
+            '12:00 - 13:00', // Istirahat 2
+            '13:00 - 13:45',
+            '13:45 - 14:30',
+        ];
+        const JAM_ISTIRAHAT_INDEX = [4, 7];
+
+        // --- ELEMEN DOM ---
+        const halamanLogin = document.getElementById('halaman-login');
+        const halamanSiswa = document.getElementById('halaman-siswa');
+        const halamanGuru = document.getElementById('halaman-guru');
+        const halamanAdmin = document.getElementById('halaman-admin');
+        const views = document.querySelectorAll('.view');
+
+        // --- FUNGSI NAVIGASI ---
+        function pilihTab(role) {
+            // Sembunyikan semua form
+            document.getElementById('form-siswa').style.display = 'none';
+            document.getElementById('form-guru').style.display = 'none';
+            document.getElementById('form-admin').style.display = 'none';
+            
+            // Reset semua tab
+            document.getElementById('tab-siswa').className = 'flex-1 p-4 font-semibold text-sm focus:outline-none tab-inactive';
+            document.getElementById('tab-guru').className = 'flex-1 p-4 font-semibold text-sm focus:outline-none tab-inactive';
+            document.getElementById('tab-admin').className = 'flex-1 p-4 font-semibold text-sm focus:outline-none tab-inactive';
+            
+            // Tampilkan form & tab aktif yang dipilih
+            document.getElementById(`form-${role}`).style.display = 'block';
+            document.getElementById(`tab-${role}`).className = 'flex-1 p-4 font-semibold text-sm focus:outline-none tab-active';
+        }
+        
+        function tampilkanView(idView) {
+            views.forEach(view => view.style.display = 'none');
+            document.getElementById(idView).style.display = 'block';
+        }
+
+        // --- FUNGSI GENERATE JADWAL (Simulasi) ---
+        // Ini adalah simulasi generator jadwal. 
+        // Di aplikasi nyata, ini akan diambil dari database.
+        function generateJadwal() {
+            db.jadwal = {}; // Kosongkan jadwal lama setiap kali membuat jadwal baru
+            let ketersediaanGuru = {}; // { [idGuru]: { [hari]: { [jam]: true } } }
+            let ketersediaanRuang = {}; // { [idRuang]: { [hari]: { [jam]: true } } }
+
+            db.kelas.forEach(kelas => {
+                db.jadwal[kelas.id] = [];
+                HARI.forEach((hari, indexHari) => {
+                    JAM_PELAJARAN.forEach((jam, indexJam) => {
+                        if (JAM_ISTIRAHAT_INDEX.includes(indexJam)) return;
+
+                        // Coba cari guru & ruang yang tersedia
+                        let guruDiacak = [...db.guru].sort(() => 0.5 - Math.random());
+                        let ruangDiacak = [...db.ruang].sort(() => 0.5 - Math.random());
+
+                        let slotTerisi = false;
+                        for (const guru of guruDiacak) {
+                            // Cek ketersediaan guru
+                            if (ketersediaanGuru[guru.id]?.[indexHari]?.[indexJam]) continue;
+                            
+                            // Olahraga harus di lapangan
+                            let ruangCocok = null;
+                            if (guru.idMapel === 'm6') { // m6 = Olahraga
+                                ruangCocok = db.ruang.find(r => r.id === 'r8'); // r8 = LAPANGAN
+                            } else {
+                                // Cari ruang non-lapangan
+                                ruangCocok = ruangDiacak.find(r => r.id !== 'r8' && !ketersediaanRuang[r.id]?.[indexHari]?.[indexJam]);
+                            }
+
+                            if (!ruangCocok) continue; // Tidak ada ruang cocok
+                            
+                            // Cek ketersediaan ruang
+                            if (ketersediaanRuang[ruangCocok.id]?.[indexHari]?.[indexJam]) continue;
+
+                            // ---- Slot Tersedia! ----
+                            db.jadwal[kelas.id].push({
+                                idGuru: guru.id,
+                                idMapel: guru.idMapel,
+                                idRuang: ruangCocok.id,
+                                hari: indexHari,
+                                jam: indexJam
+                            });
+
+                            // Tandai ketersediaan
+                            if (!ketersediaanGuru[guru.id]) ketersediaanGuru[guru.id] = {};
+                            if (!ketersediaanGuru[guru.id][indexHari]) ketersediaanGuru[guru.id][indexHari] = {};
+                            ketersediaanGuru[guru.id][indexHari][indexJam] = true;
+                            
+                            if (!ketersediaanRuang[ruangCocok.id]) ketersediaanRuang[ruangCocok.id] = {};
+                            if (!ketersediaanRuang[ruangCocok.id][indexHari]) ketersediaanRuang[ruangCocok.id][indexHari] = {};
+                            ketersediaanRuang[ruangCocok.id][indexHari][indexJam] = true;
+
+                            slotTerisi = true;
+                            break; // Lanjut ke jam berikutnya
+                        }
+                    });
+                });
+            });
+        }
+
+        // --- FUNGSI RENDER (Menampilkan) ---
+
+        // Mengisi dropdown/select di halaman login
+        function initSelectOptions() {
+            const selectKelas = document.getElementById('select-kelas');
+            const selectGuru = document.getElementById('select-guru');
+            const guruMapelSelect = document.getElementById('guru-mapel'); // Form admin
+
+            // Kosongkan options agar tidak duplikat saat data baru ditambahkan
+            selectKelas.innerHTML = '';
+            selectGuru.innerHTML = '';
+            guruMapelSelect.innerHTML = '';
+
+            db.kelas.forEach(k => {
+                selectKelas.innerHTML += `<option value="${k.id}">${k.nama}</option>`;
+            });
+
+            db.guru.forEach(g => {
+                selectGuru.innerHTML += `<option value="${g.id}">${g.nama}</option>`;
+            });
+
+            // Isi dropdown mapel di form admin
+            db.mapel.forEach(m => {
+                guruMapelSelect.innerHTML += `<option value="${m.id}">${m.nama}</option>`;
+            });
+        }
+        
+        // Menampilkan tabel jadwal untuk siswa
+        function renderJadwalSiswa(idKelas) {
+            const kelas = db.kelas.find(k => k.id === idKelas);
+            document.getElementById('judul-jadwal-siswa').innerText = `Jadwal Pelajaran Kelas ${kelas.nama}`;
+            
+            const tbody = document.getElementById('body-jadwal-siswa');
+            let html = '';
+            
+            JAM_PELAJARAN.forEach((jam, indexJam) => {
+                html += '<tr>';
+                html += `<td class="border border-gray-300 p-2 font-medium bg-pink-50">${jam}</td>`;
+
+                if (JAM_ISTIRAHAT_INDEX.includes(indexJam)) {
+                    html += `<td colspan="${HARI.length}" class="border border-gray-300 p-2 text-center font-semibold bg-yellow-100">ISTIRAHAT</td>`;
+                } else {
+                    HARI.forEach((hari, indexHari) => {
+                        html += `<td class="border border-gray-300 p-2 align-top h-20">`;
+                        
+                        const entry = db.jadwal[idKelas]?.find(j => j.hari === indexHari && j.jam === indexJam);
+                        if (entry) {
+                            const mapel = db.mapel.find(m => m.id === entry.idMapel)?.nama || '?';
+                            const guru = db.guru.find(g => g.id === entry.idGuru)?.nama || '?';
+                            const ruang = db.ruang.find(r => r.id === entry.idRuang)?.nama || '?';
+                            
+                            html += `
+                                <div class="font-semibold text-pink-800">${mapel}</div>
+                                <div class="text-sm text-gray-700">${guru}</div>
+                                <div class="text-xs text-gray-500 italic">@${ruang}</div>
+                            `;
+                        }
+                        
+                        html += `</td>`;
+                    });
+                }
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Menampilkan jadwal mengajar untuk guru
+        function renderJadwalGuru(idGuru) {
+            const guru = db.guru.find(g => g.id === idGuru);
+            document.getElementById('judul-jadwal-guru').innerText = `Jadwal Mengajar: ${guru.nama}`;
+            
+            const body = document.getElementById('body-jadwal-guru');
+            body.innerHTML = ''; // Kosongkan dulu
+            
+            HARI.forEach((hari, indexHari) => {
+                let html = '';
+                let adaJadwalHariIni = false;
+
+                // Cari jadwal untuk guru ini pada hari ini
+                for (const idKelas in db.jadwal) {
+                    db.jadwal[idKelas].forEach(entry => {
+                        if (entry.idGuru === idGuru && entry.hari === indexHari) {
+                            if (!adaJadwalHariIni) {
+                                // Baru tambahkan judul hari jika ada jadwal
+                                html += `<h3 class="text-lg font-semibold text-pink-700 mt-4 border-b pb-1">${hari}</h3>`;
+                                adaJadwalHariIni = true;
+                            }
+                            
+                            const jam = JAM_PELAJARAN[entry.jam];
+                            const kelas = db.kelas.find(k => k.id === idKelas)?.nama || '?';
+                            const mapel = db.mapel.find(m => m.id === entry.idMapel)?.nama || '?';
+                            const ruang = db.ruang.find(r => r.id === entry.idRuang)?.nama || '?';
+
+                            html += `
+                                <div class="p-3 bg-gray-50 rounded-lg border">
+                                    <span class="font-bold text-gray-800">${jam}</span> - 
+                                    <span class="font-semibold text-pink-800">${mapel}</span>
+                                    di Kelas <span class="font-semibold">${kelas}</span>
+                                    (@${ruang})
+                                </div>
+                            `;
+                        }
+                    });
+                }
+
+                if (!adaJadwalHariIni) {
+                     html += `
+                        <h3 class="text-lg font-semibold text-pink-700 mt-4 border-b pb-1">${hari}</h3>
+                        <p class="p-3 text-gray-500 italic">Tidak ada jadwal mengajar.</p>
+                     `;
+                }
+                
+                body.innerHTML += html;
+            });
+        }
+        
+        // Fungsi baru untuk render data di dasbor admin
+        function renderAdminDashboard() {
+            const tbodyGuru = document.getElementById('body-tabel-guru');
+            const tbodyKelas = document.getElementById('body-tabel-kelas');
+            
+            // Render tabel guru
+            tbodyGuru.innerHTML = '';
+            db.guru.forEach(guru => {
+                const mapel = db.mapel.find(m => m.id === guru.idMapel)?.nama || 'N/A';
+                tbodyGuru.innerHTML += `
+                    <tr>
+                        <td class="border p-2">${guru.nama}</td>
+                        <td class="border p-2">${mapel}</td>
+                    </tr>
+                `;
+            });
+            
+            // Render tabel kelas
+            tbodyKelas.innerHTML = '';
+            db.kelas.forEach(kelas => {
+                tbodyKelas.innerHTML += `
+                    <tr>
+                        <td class="border p-2">${kelas.id}</td>
+                        <td class="border p-2">${kelas.nama}</td>
+                    </tr>
+                `;
+            });
+            
+            // Perbarui juga dropdown di form login & admin
+            initSelectOptions();
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Login Siswa
+        document.getElementById('btn-login-siswa').addEventListener('click', () => {
+            const idKelas = document.getElementById('select-kelas').value;
+            renderJadwalSiswa(idKelas);
+            tampilkanView('halaman-siswa');
+        });
+
+        // Login Guru
+        document.getElementById('btn-login-guru').addEventListener('click', () => {
+            const idGuru = document.getElementById('select-guru').value;
+            renderJadwalGuru(idGuru);
+            tampilkanView('halaman-guru');
+        });
+
+        // Login Admin
+        document.getElementById('btn-login-admin').addEventListener('click', () => {
+            // const user = document.getElementById('admin-user').value; // Username dihapus
+            const pass = document.getElementById('admin-pass').value;
+            const errorMsg = document.getElementById('admin-error');
+            
+            // Password sederhana yang di-hardcode
+            if (pass === '301107') { // Cek password baru
+                renderAdminDashboard(); // Panggil fungsi render data admin
+                tampilkanView('halaman-admin');
+                errorMsg.style.display = 'none';
+                document.getElementById('admin-pass').value = ''; // Kosongkan password setelah login
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // Tombol Logout (berlaku untuk semua tombol logout)
+        document.querySelectorAll('.btn-logout').forEach(btn => {
+            btn.addEventListener('click', () => {
+                tampilkanView('halaman-login');
+                // Kembali ke tab siswa sebagai default
+                pilihTab('siswa');
+            });
+        });
+
+        // --- INISIALISASI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            generateJadwal(); // Buat jadwal palsu
+            initSelectOptions(); // Isi dropdown
+            pilihTab('admin'); // Set tab admin sebagai default
+
+            // --- Listener untuk Halaman Admin ---
+
+            // Tombol Buat Ulang Jadwal
+            document.getElementById('btn-generate-jadwal').addEventListener('click', () => {
+                generateJadwal(); // Panggil fungsi generator
+                const feedback = document.getElementById('generate-feedback');
+                feedback.style.display = 'block';
+                // Sembunyikan pesan setelah 3 detik
+                setTimeout(() => {
+                    feedback.style.display = 'none';
+                }, 3000);
+            });
+
+            // Form Tambah Guru
+            document.getElementById('form-tambah-guru').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nama = document.getElementById('guru-nama').value;
+                const idMapel = document.getElementById('guru-mapel').value;
+                
+                if (nama && idMapel) {
+                    // Buat ID unik sederhana (di aplikasi nyata, ini diurus database)
+                    const newId = 'g' + (db.guru.length + 10); 
+                    db.guru.push({ id: newId, nama: nama, idMapel: idMapel });
+                    renderAdminDashboard(); // Render ulang tabel & dropdown
+                    document.getElementById('guru-nama').value = ''; // Kosongkan form
+                }
+            });
+
+            // Form Tambah Kelas
+            document.getElementById('form-tambah-kelas').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nama = document.getElementById('kelas-nama').value;
+                
+                if (nama) {
+                    // Buat ID unik sederhana
+                    const newId = 'k' + (db.kelas.length + 10);
+                    db.kelas.push({ id: newId, nama: nama });
+                    generateJadwal(); // Buat juga jadwal untuk kelas baru
+                    renderAdminDashboard(); // Render ulang tabel & dropdown
+                    document.getElementById('kelas-nama').value = ''; // Kosongkan form
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
